@@ -814,7 +814,7 @@
         <div class="video-toolbar">
           <div>
             <h3>DIY Handmade Video 1</h3>
-            <p>Detailed step-by-step demonstration · Large file (282 MB), please allow a moment to load</p>
+            <p>Detailed step-by-step demonstration · Full-length video tutorial</p>
           </div>
           <button type="button" class="btn btn-fullscreen" id="fullscreenBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
@@ -824,7 +824,7 @@
 
         <div class="video-stage" id="videoStage">
           <video id="tutorialVideo" controls playsinline preload="metadata" poster="DockingWithFineSandAndWhale.jpeg">
-            <source id="videoSource" src="DIY%20handmade%20Video%201.mp4" type="video/mp4" />
+            <source src="DIY%20handmade%20Video%201.mp4" type="video/mp4" />
             Your browser does not support HTML5 video playback. Please open the file "DIY handmade Video 1.mp4" directly in a media player.
           </video>
           <button type="button" class="video-overlay" id="videoOverlay" aria-label="Play video tutorial">
@@ -894,17 +894,6 @@
       var portraitAlert = document.getElementById('portraitAlert');
       var toast = document.getElementById('toast');
       var toastTimer;
-
-      // GitHub Pages serves the Git LFS pointer text instead of the actual media file,
-      // so stream the LFS object from GitHub's media CDN when hosted on Pages.
-      var videoSource = document.getElementById('videoSource');
-      if (/(^|\.)github\.io$/i.test(location.hostname)) {
-        videoSource.src = 'https://media.githubusercontent.com/media/JohnnyLin707/DIY-Peninsula-Iron-Box-Handmade/main/DIY%20handmade%20Video%201.mp4';
-        video.load();
-      }
-      video.addEventListener('error', function () {
-        showToast('Could not load the video. Please check your connection and try again.');
-      });
 
       function showToast(message) {
         toast.textContent = message;
