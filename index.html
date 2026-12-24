@@ -199,6 +199,22 @@
     .btn-secondary:hover { background: var(--foam); }
     .btn svg { width: 18px; height: 18px; flex: none; }
 
+    /* Full-size finished-piece image, shown at native 1170 x 1170 px */
+    .full-image-section {
+      margin: 0 0 56px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .full-image-section img {
+      display: block;
+      width: 1170px;
+      height: 1170px;
+      max-width: none;
+      flex: none;
+      border-radius: 12px;
+    }
+
     /* Layout */
     main {
       max-width: 1080px;
@@ -642,6 +658,10 @@
   </section>
 
   <main>
+    <figure class="full-image-section">
+      <img src="DockingWithFineSandAndWhale(FULL-IMAGE).jpeg" width="1170" height="1170" alt="Finished DIY Peninsula Iron Box miniature ocean landscape with rocky peninsula, green and yellow foliage, fine sandy beach, white waves and a black whale in clear blue resin water" />
+    </figure>
+
     <section id="contents" aria-labelledby="contents-title">
       <div class="section-head">
         <span class="section-num">01</span>
