@@ -462,44 +462,22 @@
       overflow: hidden;
       aspect-ratio: 16 / 9;
     }
-    .video-stage video {
+    .video-stage iframe {
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      border: 0;
       background: #051b24;
     }
-    .video-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: rgba(5, 27, 36, 0.58);
-      border: 0;
-      color: #fff;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+    .youtube-fallback {
+      display: inline-block;
+      margin-top: 12px;
+      color: #b7dce3;
+      font-size: 0.82rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
-    .video-overlay.is-hidden { opacity: 0; visibility: hidden; }
-    .play-circle {
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--deep);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s ease;
-    }
-    .video-overlay:hover .play-circle { transform: scale(1.08); }
-    .play-circle svg { width: 30px; height: 30px; margin-left: 4px; }
-    .video-overlay span { font-weight: 700; font-size: 0.98rem; }
-    .video-overlay small { color: #c6e5ea; font-size: 0.8rem; margin-top: -8px; }
+    .youtube-fallback:hover { color: #fff; }
 
     /* Orientation notice */
     .rotate-hint {
@@ -814,7 +792,7 @@
         <div class="video-toolbar">
           <div>
             <h3>DIY Handmade Video 1</h3>
-            <p>Detailed step-by-step demonstration · Full-length video tutorial</p>
+            <p>Detailed step-by-step demonstration · Online YouTube tutorial</p>
           </div>
           <button type="button" class="btn btn-fullscreen" id="fullscreenBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
@@ -823,18 +801,10 @@
         </div>
 
         <div class="video-stage" id="videoStage">
-          <video id="tutorialVideo" controls playsinline preload="metadata" poster="DockingWithFineSandAndWhale.jpeg">
-            <source src="DIY%20handmade%20Video%201.mp4" type="video/mp4" />
-            Your browser does not support HTML5 video playback. Please open the file "DIY handmade Video 1.mp4" directly in a media player.
-          </video>
-          <button type="button" class="video-overlay" id="videoOverlay" aria-label="Play video tutorial">
-            <span class="play-circle" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-            </span>
-            <span>Play the Tutorial</span>
-            <small>Portrait phone? Rotate to landscape first for a bigger view.</small>
-          </button>
+          <iframe id="tutorialIframe" src="https://www.youtube.com/embed/2uBWQ97B3g8?si=bdjvaioym9c8Fxq0&amp;enablejsapi=1&amp;rel=0&amp;playsinline=1" title="DIY Peninsula Iron Box Handmade — Full Video Tutorial" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
+
+        <a class="youtube-fallback" href="https://www.youtube.com/watch?v=2uBWQ97B3g8" target="_blank" rel="noopener noreferrer">Can't play the video here? Open it on YouTube</a>
 
         <div class="rotate-hint" role="note">
           <div class="rotate-icon" aria-hidden="true">
@@ -887,8 +857,7 @@
 
   <script>
     (function () {
-      var video = document.getElementById('tutorialVideo');
-      var overlay = document.getElementById('videoOverlay');
+      var iframe = document.getElementById('tutorialIframe');
       var fullscreenBtn = document.getElementById('fullscreenBtn');
       var videoStage = document.getElementById('videoStage');
       var portraitAlert = document.getElementById('portraitAlert');
@@ -902,25 +871,16 @@
         toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 4200);
       }
 
-      function hideOverlay() {
-        overlay.classList.add('is-hidden');
+      function startYouTubePlayback() {
+        try {
+          if (iframe.contentWindow) {
+            iframe.contentWindow.postMessage(
+              JSON.stringify({ event: 'command', func: 'playVideo', args: '' }),
+              '*'
+            );
+          }
+        } catch (e) { /* The viewer can still press Play in the YouTube player. */ }
       }
-
-      function startPlayback() {
-        hideOverlay();
-        var playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(function () {
-            showToast('Tap the play button in the video controls to start playback.');
-          });
-        }
-      }
-
-      overlay.addEventListener('click', startPlayback);
-      video.addEventListener('play', hideOverlay);
-      video.addEventListener('click', function () {
-        if (video.paused) startPlayback();
-      });
 
       function lockLandscapeIfSupported() {
         var orientation = screen.orientation || screen.mozOrientation || screen.msOrientation;
@@ -933,32 +893,24 @@
       }
 
       function openFullscreen() {
-        hideOverlay();
-        var playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () {});
-
+        startYouTubePlayback();
         try {
-          if (typeof video.webkitEnterFullscreen === 'function' && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
-            video.webkitEnterFullscreen();
-            lockLandscapeIfSupported();
-            return;
-          }
           var target = videoStage;
           var request = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
           if (request) {
             var result = request.call(target);
             if (result && typeof result.then === 'function') {
               result.then(lockLandscapeIfSupported).catch(function () {
-                showToast('Fullscreen was blocked. Tap the fullscreen icon in the video controls.');
+                showToast('Fullscreen was blocked. Tap the fullscreen icon in the YouTube player.');
               });
             } else {
               lockLandscapeIfSupported();
             }
             return;
           }
-          showToast('Fullscreen is not supported in this browser. Rotate your phone to landscape for a wider view.');
+          showToast('Fullscreen is not supported here. Rotate your phone to landscape and use the YouTube player controls.');
         } catch (e) {
-          showToast('Fullscreen is unavailable here. Rotate your phone to landscape for a wider view.');
+          showToast('Fullscreen is unavailable here. Rotate your phone to landscape and use the YouTube player controls.');
         }
       }
 
